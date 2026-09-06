@@ -1,10 +1,17 @@
 import { Router } from 'express';
 import packgeJson from '../package.json' with { type: 'json' };
+import { AuthController } from './controllers/auth.controller.js';
+import { FocusTimeController } from './controllers/focus-time.cotroller.js';
 import { HabitsController } from './controllers/habits.controllers.js';
+import { authMiddleware } from './middlewares/auth.middleware.js';
 
 export const routes = Router();
 
 const habitsController = new HabitsController();
+
+const focusTimeController = new FocusTimeController();
+
+const authController = new AuthController();
 
 routes.get('/', (request, response) => {
   const { name, description, version } = packgeJson;
@@ -12,8 +19,24 @@ routes.get('/', (request, response) => {
   return response.status(200).json({ name, description, version });
 });
 
+routes.get('/auth', authController.auth);
+
+routes.get('/auth/callback', authController.authCallback);
+
+routes.use(authMiddleware);
+
 routes.get('/habits', habitsController.index);
+
+routes.get('/habits/:id/metrics', habitsController.metrics);
 
 routes.post('/habits', habitsController.store);
 
 routes.delete('/habits/:id', habitsController.remove);
+
+routes.patch('/habits/:id/toggle', habitsController.toggle);
+
+routes.post('/focus-time', focusTimeController.store);
+
+routes.get('/focus-time', focusTimeController.index);
+
+routes.get('/focus-time/metrics', focusTimeController.metricsByMonth);
